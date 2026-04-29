@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ちょい善♡神様予言</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=M+PLUS+Rounded+1c:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #FF2D78;
+    --hot: #FF0055;
+    --candy: #FF6EB4;
+    --gold: #FFD700;
+    --cream: #FFF5F9;
+    --lilac: #E8B4FF;
+    --sky: #B4E8FF;
+    --dark: #1A0010;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0D0008;
+    min-height: 100vh;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    color: #fff;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ===== BACKGROUND ===== */
+  .bg-layer {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(255,45,120,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 80% at 80% 80%, rgba(180,100,255,0.15) 0%, transparent 70%),
+      radial-gradient(ellipse 100% 100% at 50% 50%, #120008 0%, #0D0008 100%);
+  }
+
+  .stars {
+    position: fixed; inset: 0; z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .star {
+    position: absolute;
+    width: 3px; height: 3px;
+    border-radius: 50%;
+    background: #fff;
+    animation: twinkle var(--d) ease-in-out infinite;
+    animation-delay: var(--delay);
+    opacity: 0;
+  }
+  @keyframes twinkle {
+    0%,100% { opacity:0; transform:scale(0.5); }
+    50% { opacity:var(--op); transform:scale(1.2); }
+  }
+
+  /* ===== LAYOUT ===== */
+  .app {
+    position: relative; z-index: 1;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 24px 20px 120px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    text-align: center;
+    padding-top: 12px;
+  }
+  .header-title {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: clamp(22px, 6vw, 28px);
+    font-weight: 900;
+    background: linear-gradient(135deg, #FF2D78, #FFD700, #FF6EB4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 0.05em;
+    line-height: 1.2;
+    text-shadow: none;
+  }
+  .header-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.45);
+    margin-top: 5px;
+    letter-spacing: 0.1em;
+  }
+
+  /* ===== PROPHECY CARD ===== */
+  .card-wrap {
+    position: relative;
+  }
+  .card-glow {
+    position: absolute; inset: -3px;
+    border-radius: 26px;
+    background: linear-gradient(135deg, #FF2D78, #FFD700, #B46EFF, #FF2D78);
+    background-size: 300% 300%;
+    animation: gradRotate 4s linear infinite;
+    opacity: 0;
+    transition: opacity 0.4s;
+    filter: blur(8px);
+  }
+  .card-glow.active { opacity: 0.7; }
+  @keyframes gradRotate {
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+  }
+
+  .card {
+    position: relative;
+    background: rgba(255,255,255,0.05);
+    border: 1.5px solid rgba(255,45,120,0.3);
+    border-radius: 24px;
+    padding: 32px 24px;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(12px);
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+    overflow: hidden;
+  }
+  .card:active { transform: scale(0.975); }
+  .card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(255,45,120,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .prophecy-text {
+    font-size: clamp(17px, 4.5vw, 21px);
+    font-weight: 700;
+    line-height: 1.7;
+    color: #fff;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .prophecy-text.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .prophecy-text .action {
+    color: #FFD700;
+    font-weight: 900;
+  }
+  .prophecy-text .result {
+    color: #FF6EB4;
+    font-weight: 900;
+  }
+
+  .tap-hint {
+    font-size: 13px;
+    color: rgba(255,255,255,0.35);
+    margin-top: 16px;
+    letter-spacing: 0.12em;
+    animation: pulse 2.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100%{opacity:0.35} 50%{opacity:0.7}
+  }
+  .tap-hint.hidden { display: none; }
+
+  /* ===== SPARKLE BURST ===== */
+  .sparks {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    border-radius: 24px;
+  }
+  .spark {
+    position: absolute;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: sparkBurst 0.8s ease-out forwards;
+  }
+  @keyframes sparkBurst {
+    0% { opacity:1; transform:scale(1) translate(0,0); }
+    100% { opacity:0; transform:scale(0) translate(var(--tx), var(--ty)); }
+  }
+
+  /* ===== TEMPLATE BADGE ===== */
+  .template-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 99px;
+    padding: 3px 10px;
+  }
+
+  /* ===== MAIN BUTTON ===== */
+  .btn-main {
+    display: block;
+    width: 100%;
+    padding: 18px;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    color: #fff;
+    background: linear-gradient(135deg, #FF2D78 0%, #FF0055 50%, #CC003F 100%);
+    border: none;
+    border-radius: 18px;
+    cursor: pointer;
+    box-shadow:
+      0 4px 20px rgba(255,45,120,0.5),
+      inset 0 1px 0 rgba(255,255,255,0.2);
+    transition: transform 0.1s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-main::after {
+    content:'';
+    position:absolute; inset:0;
+    background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%);
+    transform: translateX(-100%);
+    transition: transform 0.5s;
+  }
+  .btn-main:hover::after { transform: translateX(100%); }
+  .btn-main:active { transform: scale(0.97); box-shadow: 0 2px 10px rgba(255,45,120,0.4); }
+
+  /* ===== TABS ===== */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 14px;
+    padding: 4px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .tab {
+    flex: 1;
+    padding: 9px 4px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: rgba(255,255,255,0.4);
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab.active {
+    color: #fff;
+    background: rgba(255,45,120,0.25);
+    border: 1px solid rgba(255,45,120,0.4);
+  }
+
+  /* ===== PANELS ===== */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ===== HISTORY / FAVS LIST ===== */
+  .list-empty {
+    text-align: center;
+    color: rgba(255,255,255,0.25);
+    font-size: 13px;
+    padding: 32px 0;
+    letter-spacing: 0.1em;
+  }
+  .list-item {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: rgba(255,255,255,0.85);
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .list-item .item-text { flex: 1; }
+  .list-item .item-time {
+    font-size: 10px;
+    color: rgba(255,255,255,0.25);
+    white-space: nowrap;
+    padding-top: 2px;
+  }
+  .fav-btn {
+    background: none; border: none; cursor: pointer;
+    font-size: 16px; padding: 2px; line-height: 1;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .fav-btn:active { transform: scale(1.3); }
+
+  /* ===== SHARE SECTION ===== */
+  .share-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .btn-share {
+    flex: 1;
+    padding: 13px 8px;
+    font-size: 13px;
+    font-weight: 700;
+    border: 1.5px solid rgba(255,255,255,0.15);
+    border-radius: 14px;
+    background: rgba(255,255,255,0.05);
+    color: rgba(255,255,255,0.7);
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-share:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(255,45,120,0.5);
+    color: #fff;
+  }
+  .btn-share:active { transform: scale(0.96); }
+
+  /* ===== COUNT BADGE ===== */
+  .count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,45,120,0.2);
+    border: 1px solid rgba(255,45,120,0.35);
+    color: #FF6EB4;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 99px;
+    padding: 2px 8px;
+    min-width: 24px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: rgba(30,0,20,0.95);
+    border: 1px solid rgba(255,45,120,0.4);
+    border-radius: 99px;
+    padding: 12px 24px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #FF6EB4;
+    white-space: nowrap;
+    z-index: 100;
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), opacity 0.35s;
+    opacity: 0;
+    backdrop-filter: blur(12px);
+  }
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  /* ===== RARE GOD EFFECTS ===== */
+  .card-glow.rare-soko {
+    background: linear-gradient(135deg, #C0C0C0, #E8E8FF, #A0A0FF, #C0C0C0);
+    background-size: 300% 300%;
+  }
+  .card-glow.rare-sugo {
+    background: linear-gradient(135deg, #FFD700, #FFF4A0, #FF9500, #FFD700);
+    background-size: 300% 300%;
+    filter: blur(10px);
+  }
+  .god-label {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    border-radius: 99px;
+    padding: 3px 12px;
+    margin-bottom: 10px;
+  }
+  .god-label.nearby {
+    color: rgba(255,255,255,0.45);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .god-label.soko {
+    color: #C8C8FF;
+    border: 1px solid rgba(160,160,255,0.5);
+    background: rgba(160,160,255,0.1);
+    text-shadow: 0 0 8px rgba(180,180,255,0.6);
+  }
+  .god-label.sugo {
+    color: #FFD700;
+    border: 1px solid rgba(255,215,0,0.6);
+    background: rgba(255,215,0,0.1);
+    text-shadow: 0 0 12px rgba(255,215,0,0.8);
+    animation: godPulse 1.5s ease-in-out infinite;
+  }
+  @keyframes godPulse {
+    0%,100%{ box-shadow: 0 0 0 0 rgba(255,215,0,0); }
+    50%{ box-shadow: 0 0 16px 4px rgba(255,215,0,0.3); }
+  }
+  .prophecy-line2 {
+    font-size: clamp(13px, 3.5vw, 15px);
+    font-weight: 400;
+    line-height: 1.5;
+    color: rgba(255,255,255,0.5);
+    margin-top: 10px;
+  }
+  .prophecy-line2 .god-name { font-weight: 700; }
+  .god-name.nearby { color: rgba(255,255,255,0.65); }
+  .god-name.soko   { color: #C8C8FF; }
+  .god-name.sugo   { color: #FFD700; }
+</style>
+</head>
+<body>
+
+<div class="bg-layer"></div>
+<div class="stars" id="stars"></div>
+
+<div class="app">
+
+  <div class="header">
+    <div class="header-title">ちょい善♡神様予言</div>
+    <div class="header-sub">SMALL GOOD DEED → DIVINE REWARD</div>
+  </div>
+
+  <!-- CARD -->
+  <div class="card-wrap">
+    <div class="card-glow" id="cardGlow"></div>
+    <div class="card" id="card" onclick="generate()">
+      <div class="sparks" id="sparks"></div>
+      <div class="prophecy-text" id="prophecyText">
+        <span class="tap-hint" id="tapHint">タップして神様のお告げを受け取る♡</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHARE ROW -->
+  <div class="share-row" id="shareRow" style="display:none">
+    <button class="btn-share" onclick="shareTwitter()">𝕏 シェア</button>
+    <button class="btn-share" onclick="copyText()">📋 コピー</button>
+  </div>
+
+  <!-- BUTTON -->
+  <button class="btn-main" onclick="generate()">もう一回♡</button>
+
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA =====
+const ACTIONS = [
+  "コップ一杯の水を飲む","深呼吸を3回する","背筋をピンと伸ばす","窓を開けて新鮮な空気を吸う","好きな曲を1曲かける",
+  "机の上を30秒片付ける","スマホを一時置いて空を見る","近くの人に「ありがとう」と言う","ゴミを一つ拾う","植物に水をあげる",
+  "一口だけフルーツを食べる","5分間散歩する","洗い物を片付ける","靴を揃える","手をしっかり洗う",
+  "日記に一行書く","好きな香りを嗅ぐ","ストレッチを1分する","冷蔵庫を少し整理する","郵便ポストを確認する",
+  "枕カバーを変える","ハンドクリームを塗る","電球を拭く","床をサッと掃く","窓ガラスを拭く",
+  "コンビニで募金箱に入れる","エレベーターのドアを押さえる","階段を使う","誰かにLINEを送る","古い雑誌を1冊捨てる",
+  "靴下を揃える","お気に入りの写真を見返す","今日の良かったことを1つ思い出す","クッションを整える","本棚を少し整理する",
+  "使いかけのノートに一言書く","消えかかったペンを捨てる","スマホの通知を整理する","デスクトップのゴミ箱を空にする","ヘッドフォンを拭く",
+  "お菓子を同僚にシェアする","おはようと声に出して言う","鏡の前で笑顔を作る","首をゆっくり回す","目を閉じて30秒休む",
+  "好きな絵文字を送る","コーヒーをゆっくり飲む","靴を磨く","財布の中を整理する","使わないアプリを消す",
+  "カーテンを全開にする","シャワーを浴びる","爪を切る","ハブラシを新しくする","タオルを干す",
+  "保冷剤を冷凍庫に入れる","電池を交換する","コンセントを1つ抜く","マスクを補充する","薬の在庫を確認する",
+  "買い物メモを作る","好きな映画のポスターを眺める","好きな言葉を書き出す","デスクに好きなものを飾る","スクリーンショットを整理する",
+  "朝に感謝を一つ思う","昨日より早く寝る準備をする","読みかけの本を1ページ読む","公園のベンチに1分座る","雲の形を眺める",
+  "お気に入りの服を明日着る準備をする","リップクリームを塗る","自分の肩を揉む","好きな動画を1分見る","おやつを小皿に盛る",
+  "水筒を洗う","ビタミン剤を飲む","新しい道を一本歩く","今日のラッキーカラーを身につける","好きな言葉を声に出す",
+  "古い服を一枚処分する","プロフィール写真を更新する","壁の汚れを一か所拭く","収納BOXを一つ整える","一言だけ日記をつける",
+  "浴槽を洗う","トイレを磨く","コンロ周りを拭く","冷蔵庫の扉を拭く","排水口を掃除する",
+  "好きなYouTuberに高評価する","コメントで誰かを褒める","欲しいものリストを作る","将来の夢を一行書く","やりたいことを3つ書く",
+  "歌を一節口ずさむ","猫背を一度直す","目薬を1回さす","手のひらをグーパーする","肩を一度大きく上げて下ろす"
+];
+
+const RESULTS = [
+  "運気が銀河レベルで爆上がりする","最高の出会いが今日中に来る","宇宙があなたに全力で拍手してる",
+  "思いがけない臨時収入が舞い込む","ずっと気になってた人から連絡が来る","奇跡みたいな偶然が連発する",
+  "全人類があなたのことを好きになる","神様があなたの願いを今すぐ叶えようとしてる","人生のターニングポイントが今日訪れる",
+  "チャンスが嵐みたいに押し寄せる","運命の人が今あなたに向かってる","世界中の幸運があなたに集中する",
+  "翌朝鏡を見たら顔がいつもの3割増しでかわいくなってる","波動が全宇宙トップクラスになる","好きな人の夢に必ず出てくる",
+  "次の買い物で100%掘り出し物に出会う","金運が令和史上最高値を更新する","嬉しすぎる知らせが24時間以内に届く",
+  "あなたのことを陰で超褒めてる人が5人以上いる","風水的に今最強の場所にいる","来週末に超楽しいことが起きる",
+  "SNSのフォロワーが謎に増える","アルゴリズムに愛される存在になる","職場の空気が突然よくなる",
+  "推しが突然謎の活動発表をする","財布に入れ忘れてたお金が見つかる","好きなもの全部セールになる",
+  "ストリーク、コンボ、全部更新できる","なんか知らんけどモテ期が来る","天使があなたを見守り始める",
+  "食べたいものがドンピシャで当たる","天気があなたのために晴れる","奇跡のタイミングでいいことが重なる",
+  "宝くじ以上の幸運が生活の中に転がってる","全方位から愛される存在になる","いい夢が見られて朝最高の気分で起きる",
+  "あなたの名前が宇宙の幸運リストに刻まれる","今週中に神コーデが完成する","周りから急に『オーラあるね』と言われる",
+  "自信が銀河規模で育つ","初対面の人全員に好印象を残す","久々に会った人全員に『なんかいい感じになったね』と言われる",
+  "人間関係の謎もやもやが一気に解消する","意味不明なほど物事がスムーズに進む","渋滞に一切ハマらない一日になる",
+  "お腹が減ったら奇跡の差し入れが来る","神様が『そろそろいいことしてやるか』モードに入る","月の引力があなたの味方をする",
+  "今まで努力してきたことが突然実を結ぶ","気づいたら自分史上最強の自分になってる","水星逆行でも全然平気な最強バリアが張られる",
+  "寝てる間に幸運が充填される","翌日の朝ごはんがなぜか特別においしい","連絡を待ってた人から予想外のタイミングで来る",
+  "なんかしらないけど人生全部うまくいく","今日一日のすべての選択が正解だったと後で分かる","偶然立ち寄った場所で運命の何かと出会う",
+  "お金の流れが変わってちょっとずつ豊かになる","見えない存在全員がスタンディングオベーションしてる","笑顔の総量が今週最高を記録する",
+  "ポジティブなニュースが立て続けに届く","スマホを開くたびいいことが起きる","ファッションセンスが急に目覚める",
+  "誰かの心にめちゃくちゃいい影響を与えてる","あなたが起きてるだけで世界の平和に貢献してる","声のトーンが急にイイ感じになる",
+  "ずっと悩んでたことの答えがふとひらめく","今まで見えてなかった解決策が突然見える","自分でも知らなかった才能が目を覚ます",
+  "最高のタイミングで最高の言葉をかけてもらえる","心がじんわりあったかくなるシーンに立ち会う","なぜか今日だけ全部の信号が青になる",
+  "スーパーで希望してた食材が全部揃ってる","家に帰ったら家の中が不思議といい匂いになってる","風がめちゃくちゃ気持ちいい角度で吹いてくる",
+  "ベストなタイミングで休憩できる","疲れてる時に必ず誰かが助けてくれる","知らん間に周囲のムードメーカーになってる",
+  "カフェに行ったら奇跡的にいい席が空いてる","本屋でドンピシャな本が目に入る","人生で必要なヒントが今日届く",
+  "あなたの波動が高すぎて悪いものが近寄れない","守護霊が今週過去最高のやる気を出してる","今日だけで幸福係数が3倍になる",
+  "来月の自分が今日の自分に超感謝してる","5年後の自分が今日を振り返って泣く","10年後に『あの日が転機だった』と語る日が来る",
+  "全体運・恋愛運・金運・仕事運が同時にMAXになる","嫌いだったものが急に好きになる","苦手だった人と突然仲良くなれる",
+  "宇宙があなたに全財産を賭けてる","次に食べるものが史上最高においしい","次に見るコンテンツが神回になる",
+  "欲しかったものが予想外の形で手に入る","捨てようと思ってたものが実は価値があったと分かる","失ったと思ってたものが戻ってくる",
+  "時間の使い方が突然天才的になる","集中力がドーピングしたみたいに上がる","作業がスーパーサイヤ人モードで捗る",
+  "今日のランチが今月ベストになる","夜の月がやけに綺麗に見える","今日出会う人全員と謎に打ち解ける",
+  "誰かのSNSに知らず知らず影響を与えてる","インスピレーションが雨みたいに降ってくる","アイデアが枯れない泉みたいに湧き出てくる",
+  "今年一番いい写真が今日撮れる","次に買う服が死ぬほど似合う","鏡に映るたびちょっとずつかわいくなってる",
+  "モチベーションが宇宙の彼方から補充される","体がびっくりするくらい軽くなる","睡眠の質が今夜過去最高になる",
+  "明日の朝スッキリ起きられる","今週中に嬉しい知らせが最低3回来る","月末にいい感じの展開が待ってる",
+  "記憶に残る素敵なシーンに出会う","今日の空があなたのために特別に美しく染まる","宇宙全体があなたを中心に回ってる"
+];
+
+// ===== GODS =====
+const NEARBY_GODS = [
+  "その辺の草の神様","道ばたの花の神様","ぬるいお茶の神様","カーテンの神様","小銭の神様",
+  "雨上がりの匂いの神様","風の通り道の神様","朝の光の神様","床の隅っこの神様","コンビニ袋の神様",
+  "はんぱな時間の神様","ほこりの神様","消しゴムカスの神様","シャーペンの芯の神様","レシートの神様",
+  "水道の音の神様","廊下の神様","踊り場の神様","空き缶の神様","電柱の神様",
+  "信号待ちの神様","横断歩道の神様","バスの窓の神様","自販機の神様","駐車場の神様",
+  "雑草の神様","枯れ葉の神様","水たまりの神様","砂利の神様","縁石の神様",
+  "ベランダの神様","物干し竿の神様","洗濯ばさみの神様","排水溝の神様","電気メーターの神様",
+  "ポストの神様","宅配ボックスの神様","玄関マットの神様","傘立ての神様","鍵穴の神様",
+  "電池切れ寸前のリモコンの神様","引き出しの奥の神様","冷蔵庫の野菜室の神様","期限ギリギリの調味料の神様","チラシの神様",
+  "メモ帳の走り書きの神様","読みかけのページの神様","しおりの神様","積ん読の神様","ポストイットの神様",
+  "イヤホンの絡まりの神様","充電ケーブルの神様","ケース無しのSDカードの神様","スクショ整理待ちの神様","通知の神様",
+  "ちょっとしたため息の神様","あくびの神様","まばたきの神様","肩の力の神様","首のコリの神様",
+  "昼下がりの眠気の神様","帰り道の神様","乗り換えの神様","1分待ちの神様","席が空いた瞬間の神様",
+  "コンビニの軒先の神様","ドラッグストアのポイントの神様","スーパーの見切り品の神様","試食の神様","ガチャの神様",
+  "曇り空の神様","薄日の神様","夕暮れ手前の神様","日没後5分の神様","夜風の神様",
+  "遠くの救急車の音の神様","工事現場の神様","何かの機械音の神様","遠くで鳴く鳥の神様","草むらの虫の神様",
+  "洗い物を後回しにした鍋の神様","まだ使える歯ブラシの神様","半分残った消臭剤の神様","最後の一個の神様","ちょうどいい温度のシャワーの神様",
+  "なんとなく続けてることの神様","三日坊主の神様","やろうと思ってることの神様","今日もなんか頑張った気持ちの神様","ほっとため息の神様",
+  "お気に入りの角の神様","なんとなく好きな場所の神様","ちょっとだけ気になる路地の神様","すれ違っただけの人の神様","記憶の隅の神様"
+];
+
+function selectGod(){
+  const r = Math.random();
+  if(r < 0.01){
+    return { name: "スゴ神様", tier: "sugo" };
+  } else if(r < 0.03){
+    return { name: "そこそこ神様", tier: "soko" };
+  } else {
+    return { name: NEARBY_GODS[Math.floor(Math.random()*NEARBY_GODS.length)], tier: "nearby" };
+  }
+}
+
+// 行動テンプレ（行動→結果 部分）
+const ACTION_TEMPLATES = [
+  (a,r) => `${a}したら、${r}かも〜♡`,
+  (a,r) => `${a}したら、${r}らしいよ？♡`,
+  (a,r) => `${a}したら、${r}っぽい♡`,
+  (a,r) => `${a}したら、${r}する気がする♡`,
+  (a,r) => `${a}したら、${r}って話〜♡`,
+];
+
+// ===== STATE =====
+let lastAction = -1, lastResult = -1;
+let currentText = '';
+
+// ===== STARS =====
+(function makeStars(){
+  const c = document.getElementById('stars');
+  for(let i=0;i<80;i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;
+      --d:${2+Math.random()*4}s;--delay:${Math.random()*5}s;--op:${0.3+Math.random()*0.6}`;
+    c.appendChild(s);
+  }
+})();
+
+// ===== GENERATE =====
+function generate(){
+  let a, r;
+  do { a = Math.floor(Math.random()*ACTIONS.length); } while(a===lastAction);
+  do { r = Math.floor(Math.random()*RESULTS.length); } while(r===lastResult);
+  lastAction=a; lastResult=r;
+
+  const god = selectGod();
+  const tmpl = ACTION_TEMPLATES[Math.floor(Math.random()*ACTION_TEMPLATES.length)];
+  const line1 = tmpl(ACTIONS[a], RESULTS[r]);
+  const line2 = `${god.name}がそう言ってる気がする〜`;
+  currentText = `${line1}\n${line2}`;
+
+  const el = document.getElementById('prophecyText');
+  const hint = document.getElementById('tapHint');
+  const shareRow = document.getElementById('shareRow');
+  const glow = document.getElementById('cardGlow');
+
+  el.classList.remove('show');
+  if(hint) hint.classList.add('hidden');
+
+  // glow tier
+  glow.className = 'card-glow';
+  if(god.tier === 'sugo') glow.classList.add('rare-sugo');
+  else if(god.tier === 'soko') glow.classList.add('rare-soko');
+
+  setTimeout(()=>{
+    el.innerHTML = `
+      <div class="god-label ${god.tier}">${godBadgeLabel(god)}</div>
+      <div class="prophecy-line1">${line1}</div>
+      <div class="prophecy-line2"><span class="god-name ${god.tier}">${god.name}</span>がそう言ってる気がする〜</div>
+    `;
+    el.classList.add('show');
+    shareRow.style.display = 'flex';
+    glow.classList.add('active');
+    sparkleBurst(god.tier);
+  }, 120);
+}
+
+function godBadgeLabel(god){
+  if(god.tier === 'sugo') return '✦✦✦ スゴ神様 現る ✦✦✦';
+  if(god.tier === 'soko') return '✦✦ そこそこ神様 ✦✦';
+  return '✦ 神様からのお告げ ✦';
+}
+
+// ===== SPARKS =====
+function sparkleBurst(tier){
+  const c = document.getElementById('sparks');
+  c.innerHTML = '';
+  const colors = tier === 'sugo'
+    ? ['#FFD700','#FFF4A0','#FF9500','#fff','#FFE44D']
+    : tier === 'soko'
+    ? ['#C8C8FF','#E8E8FF','#A0A0FF','#fff','#D0D0FF']
+    : ['#FF2D78','#FFD700','#B46EFF','#FF6EB4','#fff'];
+  const count = tier === 'sugo' ? 28 : tier === 'soko' ? 22 : 18;
+  for(let i=0;i<count;i++){
+    const s = document.createElement('div');
+    s.className = 'spark';
+    const ang = (i/count)*360;
+    const d = 60+Math.random()*80;
+    const tx = `${Math.cos(ang*Math.PI/180)*d}px`;
+    const ty = `${Math.sin(ang*Math.PI/180)*d}px`;
+    s.style.cssText = `
+      left:${40+Math.random()*20}%;top:${40+Math.random()*20}%;
+      background:${colors[i%colors.length]};
+      --tx:${tx};--ty:${ty};
+      animation-delay:${Math.random()*0.1}s;
+      width:${4+Math.random()*6}px;height:${4+Math.random()*6}px;
+    `;
+    c.appendChild(s);
+  }
+}
+
+// ===== SHARE =====
+function shareTwitter(){
+  if(!currentText) return;
+  const txt = encodeURIComponent(currentText + '\n\n#ちょい善神様予言');
+  window.open(`https://twitter.com/intent/tweet?text=${txt}`, '_blank');
+}
+function copyText(){
+  if(!currentText) return;
+  navigator.clipboard.writeText(currentText).then(()=>{
+    showToast('コピーしたよ♡');
+  }).catch(()=>{
+    const ta = document.createElement('textarea');
+    ta.value = currentText;
+    document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('コピーしたよ♡');
+  });
+}
+
+// ===== TOAST =====
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+</script>
+</body>
+</html>
